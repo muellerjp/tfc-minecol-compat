@@ -1,8 +1,18 @@
 ## [unreleased]
 
+### 🚀 Features
+
+- *(stonemason)* Enabling stonemason to knap tfc stone tools from loose rocks
+- *(stonemason)* Choosing stone tool recipes by the rock the colony has in stock
+## [0.1.9] - 2026-08-17
+
 ### 🐛 Bug Fixes
 
 - *(dining hall)* Disabling minecolonies food decay for now, as more testing and balancing is needed
+
+### ⚙️ Miscellaneous Tasks
+
+- *(changelog)* Update CHANGELOG.md
 ## [0.1.8] - 2026-08-17
 
 ### 🐛 Bug Fixes
