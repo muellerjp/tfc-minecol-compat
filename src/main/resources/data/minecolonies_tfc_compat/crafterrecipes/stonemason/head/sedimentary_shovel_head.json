@@ -1,0 +1,17 @@
+{
+  "type": "recipe-template",
+  "tag": "tfc:stones/loose/sedimentary",
+  "recipe": {
+    "crafter": "stonemason_crafting",
+    "inputs": [
+      {
+        "id": "[NS]:[PATH]"
+      }
+    ],
+    "intermediate": "minecraft:air",
+    "min-building-level": 1,
+    "result": {
+      "id": "tfc:stone/shovel_head/sedimentary"
+    }
+  }
+}

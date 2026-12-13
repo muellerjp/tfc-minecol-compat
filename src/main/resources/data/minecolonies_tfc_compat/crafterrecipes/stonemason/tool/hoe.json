@@ -1,0 +1,23 @@
+{
+  "type": "recipe-template",
+  "tag": "tfc:tools/stone",
+  "filter": "stone/hoe/",
+  "recipe": {
+    "crafter": "stonemason_crafting",
+    "inputs": [
+      {
+        "id": "[NS]:[PATH:/hoe/=/hoe_head/]",
+        "matchType": "ignore"
+      },
+      {
+        "id": "minecraft:stick",
+        "matchType": "ignore"
+      }
+    ],
+    "intermediate": "minecraft:air",
+    "min-building-level": 1,
+    "result": {
+      "id": "[NS]:[PATH]"
+    }
+  }
+}
