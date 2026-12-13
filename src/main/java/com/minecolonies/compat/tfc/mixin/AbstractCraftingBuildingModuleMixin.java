@@ -4,18 +4,24 @@ import com.minecolonies.api.colony.buildings.modules.AbstractBuildingModule;
 import com.minecolonies.api.colony.requestsystem.token.IToken;
 import com.minecolonies.api.crafting.IRecipeStorage;
 import com.minecolonies.api.colony.IColonyManager;
+import com.minecolonies.api.crafting.MultiOutputRecipe;
+import com.minecolonies.compat.tfc.StoneToolRecipeSelector;
 import com.minecolonies.compat.tfc.TFCMetalTiers;
 import com.minecolonies.core.colony.buildings.modules.AbstractCraftingBuildingModule;
+import net.minecraft.world.item.ItemStack;
+import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Predicate;
 
 /**
  * Orders datapack-granted TFC recipes so the highest metal tier is tried first.
@@ -52,6 +58,10 @@ public abstract class AbstractCraftingBuildingModuleMixin
 {
     @Shadow
     protected List<IToken<?>> recipes;
+
+    @Shadow
+    @Final
+    protected List<IToken<?>> disabledRecipes;
 
     @Inject(method = "checkForWorkerSpecificRecipes", at = @At("TAIL"))
     private void reorderTfcRecipesByMetalTier(final CallbackInfo ci)
@@ -112,5 +122,56 @@ public abstract class AbstractCraftingBuildingModuleMixin
         }
 
         ((AbstractBuildingModule) (Object) this).markDirty();
+    }
+
+    /**
+     * Makes the stonemason knap tools from rock the colony actually has.
+     *
+     * <p>{@code getFirstRecipe} answers both "can this hut craft X?" for the request system and
+     * "which recipe do I use?" when the child requests are created. For stone tools and heads there
+     * is one recipe per rock category and per loose rock, and the first in list order would win
+     * regardless of stock. When the chosen recipe makes a stone tool or head, this re-picks among
+     * all matching stone recipes using {@link StoneToolRecipeSelector}. All other outputs keep
+     * MineColonies' own choice. Also covers {@code getFirstRecipe(ItemStack)}, which delegates here.</p>
+     */
+    @Inject(method = "getFirstRecipe(Ljava/util/function/Predicate;)Lcom/minecolonies/api/crafting/IRecipeStorage;", at = @At("RETURN"), cancellable = true)
+    private void preferStoneToolRecipeWithStock(final Predicate<ItemStack> stackPredicate, final CallbackInfoReturnable<IRecipeStorage> cir)
+    {
+        final IRecipeStorage chosen = cir.getReturnValue();
+        if (chosen == null || !StoneToolRecipeSelector.isStonePart(chosen.getPrimaryOutput()))
+        {
+            return;
+        }
+
+        final Map<IToken<?>, IRecipeStorage> known = IColonyManager.getInstance().getRecipeManager().getRecipes();
+        final List<IRecipeStorage> candidates = new ArrayList<>();
+        for (final IToken<?> token : recipes)
+        {
+            if (disabledRecipes.contains(token))
+            {
+                continue;
+            }
+            final IRecipeStorage storage = known.get(token);
+            if (storage == null || storage.getRecipeType() instanceof MultiOutputRecipe)
+            {
+                continue;
+            }
+            final ItemStack output = storage.getPrimaryOutput();
+            if (StoneToolRecipeSelector.isStonePart(output) && stackPredicate.test(output))
+            {
+                candidates.add(storage);
+            }
+        }
+
+        if (candidates.size() < 2)
+        {
+            return;
+        }
+
+        final IRecipeStorage better = StoneToolRecipeSelector.select(((AbstractBuildingModule) (Object) this).getBuilding(), candidates);
+        if (better != null)
+        {
+            cir.setReturnValue(better);
+        }
     }
 }

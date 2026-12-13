@@ -62,5 +62,8 @@ public class TFCMineColoniesCompat
         // Ingots and tool heads are not equipment, so Compatibility cannot rank them.
         // The blacksmith recipe ordering needs a tier for those too.
         TFCMetalTiers.init();
+
+        // Lets the stonemason knap stone tools from the rock the colony has in stock.
+        StoneToolRecipeSelector.init();
     }
 }
