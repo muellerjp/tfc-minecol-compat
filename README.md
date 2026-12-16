@@ -46,6 +46,14 @@ its worker's inventory. If there is no rock at all, it asks for the loose rock t
 around the hut (from TFC's world generation data). This choice is made in
 `StoneToolRecipeSelector`, hooked into `getFirstRecipe` by `AbstractCraftingBuildingModuleMixin`.
 
+**Farmer grain threshing** — the farmer can be taught TFC's knife recipes that turn a
+harvested crop (barley, maize, oat, rice, rye, wheat) into its grain. The six grains are
+added to `minecolonies:farmer_product`, which is all MineColonies' tag-based filter needs.
+Teach the recipe in the farmer's crafting tab with the crop and a knife: TFC returns the
+knife damaged and adds a straw, so MineColonies stores the knife as a tool (not consumed,
+1 durability per craft) and the straw as a byproduct. The worker then needs the same kind
+of knife as the one used to teach (e.g. a stone knife, which the stonemason can make).
+
 ## Requirements
 
 | Dependency      | Version        |
