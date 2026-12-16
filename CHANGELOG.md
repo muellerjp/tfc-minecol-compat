@@ -2,8 +2,17 @@
 
 ### 🚀 Features
 
+- *(farmer)* Enabling farmer to learn tfc grain recipes with a knife
+## [0.1.10] - 2026-12-13
+
+### 🚀 Features
+
 - *(stonemason)* Enabling stonemason to knap tfc stone tools from loose rocks
 - *(stonemason)* Choosing stone tool recipes by the rock the colony has in stock
+
+### ⚙️ Miscellaneous Tasks
+
+- *(changelog)* Update CHANGELOG.md
 ## [0.1.9] - 2026-08-17
 
 ### 🐛 Bug Fixes
