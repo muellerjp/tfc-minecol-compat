@@ -9,6 +9,7 @@
     "FoodRequestableMixin",
     "InventoryUtilsMixin",
     "RecipeStorageMixin",
+    "StackMixin",
     "TreeMixin",
     "BuildingFishermanMixin",
     "EntityAIWorkFishermanMixin",

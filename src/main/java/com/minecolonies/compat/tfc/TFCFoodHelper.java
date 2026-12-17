@@ -152,6 +152,15 @@ public final class TFCFoodHelper
     }
 
     /**
+     * True when this stack is TFC food that has rotted. False for anything without TFC food data,
+     * and for stacks marked non-decaying by {@link #markNonDecaying}.
+     */
+    public static boolean isRotten(final ItemStack stack)
+    {
+        return !stack.isEmpty() && FoodCapability.isRotten(stack);
+    }
+
+    /**
      * The saturation multiplier MineColonies applies when a citizen eats this stack, mirroring
      * {@code FoodUtils#getFoodValue}: its own food is worth full value, everything else a quarter.
      * TFC food is not {@code IMinecoloniesFoodItem}, so it keeps the nerf.

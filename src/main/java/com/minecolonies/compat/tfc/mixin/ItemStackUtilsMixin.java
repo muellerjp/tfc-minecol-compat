@@ -9,6 +9,7 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import java.util.function.Predicate;
 
@@ -44,5 +45,42 @@ public class ItemStackUtilsMixin
     {
         final Predicate<ItemStack> vanilla = IS_ANY_FOOD;
         IS_ANY_FOOD = stack -> vanilla.test(stack) || TFCFoodHelper.isTFCEdibleFood(stack);
+    }
+
+    /**
+     * Treats rotten and fresh TFC food as different items whenever components are compared.
+     *
+     * <p>MineColonies compares only the components listed for an item in its {@code compatibility}
+     * data, and nothing lists TFC's food component, so a rotten stack matched a fresh one everywhere:
+     * a request for wheat accepted rotten wheat, and a crafter counted and consumed rotten
+     * ingredients. All of those go through this method with {@code matchNBT} set (the request's
+     * {@code Stack.matches}, {@code AbstractEntityAICrafting.checkForItems},
+     * {@code RecipeStorage.fullfillRecipeAndCopy}).</p>
+     *
+     * <p>Only a mismatch is rejected, so two rotten stacks still match each other. That is safe
+     * because the reference side is never rotten: recipe inputs are marked non-decaying by
+     * {@code RecipeStorageMixin} and requested stacks by {@code StackMixin}.</p>
+     */
+    @Inject(
+        method = "compareItemStacksIgnoreStackSize(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/item/ItemStack;ZZZZ)Z",
+        at = @At("HEAD"),
+        cancellable = true
+    )
+    private static void keepRottenFoodApart(
+        final ItemStack itemStack1,
+        final ItemStack itemStack2,
+        final boolean matchDamage,
+        final boolean matchNBT,
+        final boolean min,
+        final boolean matchNBTExactly,
+        final CallbackInfoReturnable<Boolean> cir)
+    {
+        if (matchNBT
+              && itemStack1 != null && itemStack2 != null
+              && itemStack1.getItem() == itemStack2.getItem()
+              && TFCFoodHelper.isRotten(itemStack1) != TFCFoodHelper.isRotten(itemStack2))
+        {
+            cir.setReturnValue(false);
+        }
     }
 }

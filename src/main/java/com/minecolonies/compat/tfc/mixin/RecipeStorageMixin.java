@@ -1,5 +1,6 @@
 package com.minecolonies.compat.tfc.mixin;
 
+import com.minecolonies.api.crafting.ItemStorage;
 import com.minecolonies.api.crafting.RecipeStorage;
 import com.minecolonies.compat.tfc.TFCFoodHelper;
 import net.minecraft.world.item.ItemStack;
@@ -32,6 +33,12 @@ import java.util.List;
  * Custom {@code crafterrecipes}, recipes taught to a worker, {@code FurnaceRecipes.loadRecipes}, and
  * recipes deserialized from colony NBT all build through it, so marking here also repairs colonies
  * that already have the rotten flag baked into their save.</p>
+ *
+ * <p>The inputs are marked too. They go stale the same way (and a taught recipe's inputs carry the
+ * real date of the stack the player used, so they rot later instead of at once), which made every
+ * ingredient show as rotten in the recipe list and in the requests built from copies of them. A
+ * fresh template also matters for matching: {@code ItemStackUtilsMixin} keeps fresh and rotten food
+ * apart, so a rotten template would match only rotten food.</p>
  */
 @Mixin(value = RecipeStorage.class, remap = false)
 public class RecipeStorageMixin
@@ -48,15 +55,25 @@ public class RecipeStorageMixin
     @Final
     private List<ItemStack> alternateOutputs;
 
+    @Shadow
+    @Final
+    private List<ItemStorage> input;
+
+    @Shadow
+    @Final
+    private List<ItemStorage> cleanedInput;
+
     /**
      * {@code secondaryOutputs} is filled by {@code processInputsAndTools} on the last line of the
      * constructor, so TAIL is the earliest point at which all three lists are populated.
      */
     @Inject(method = "<init>(Lcom/minecolonies/api/crafting/RecipeStorage$Builder;)V", at = @At("TAIL"))
-    private void markFoodOutputsNonDecaying(final RecipeStorage.Builder builder, final CallbackInfo ci)
+    private void markFoodNonDecaying(final RecipeStorage.Builder builder, final CallbackInfo ci)
     {
         TFCFoodHelper.markNonDecaying(primaryOutput);
         secondaryOutputs.forEach(TFCFoodHelper::markNonDecaying);
         alternateOutputs.forEach(TFCFoodHelper::markNonDecaying);
+        input.forEach(storage -> TFCFoodHelper.markNonDecaying(storage.getItemStack()));
+        cleanedInput.forEach(storage -> TFCFoodHelper.markNonDecaying(storage.getItemStack()));
     }
 }
