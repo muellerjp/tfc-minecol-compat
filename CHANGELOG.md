@@ -3,6 +3,14 @@
 ### 🚀 Features
 
 - *(farmer)* Enabling farmer to learn tfc grain recipes with a knife
+
+### 🐛 Bug Fixes
+
+- *(chef)* Showing recipe ingredients as fresh and refusing rotten food
+
+### ⚙️ Miscellaneous Tasks
+
+- *(changelog)* Update CHANGELOG.md
 ## [0.1.10] - 2026-12-13
 
 ### 🚀 Features
